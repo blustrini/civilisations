@@ -140,6 +140,51 @@ def main():
         page.click('[data-action="copy"]')
         expect(page.locator('#share-fallback input').input_value() == share, "clipboard fallback provides the shareable link")
 
+        # Optional map aid: local, on-demand, and independent of dating state.
+        map_requests = []
+        page.on("request", lambda req: map_requests.append(req.url) if "/assets/maps/rome-" in req.url else None)
+        page.goto(f"{url}/#result/w-rome-ce395")
+        panel = page.locator(".visual-aid")
+        expect(panel.count() == 1, "Rome result offers one optional comparison panel")
+        expect(panel.get_attribute("open") is None, "visual aid starts collapsed")
+        expect(not map_requests, "collapsed panel requests no maps")
+        before_aid = page.evaluate("localStorage.getItem('chronoatlas-v1')")
+        before_link = page.locator('[data-action="copy"]').get_attribute("data-url")
+        panel.locator("summary").focus()
+        page.keyboard.press("Enter")
+        page.wait_for_function("document.querySelector('.visual-snapshot:not([hidden]) img').naturalWidth > 0")
+        expect(len(map_requests) == 1 and "rome-200.svg" in map_requests[0], "opening panel loads only the selected local SVG")
+        expect(panel.locator('[data-visual-year="200"]').get_attribute("aria-pressed") == "true", "initial year is explicitly selected")
+        for year in [400, 500]:
+            panel.locator(f'[data-visual-year="{year}"]').focus()
+            page.keyboard.press("Enter")
+            page.wait_for_function("document.querySelector('.visual-snapshot:not([hidden]) img').naturalWidth > 0")
+            expect(panel.locator(f'[data-snapshot="{year}"]').is_visible(), f"keyboard selects {year} CE map")
+        expect(panel.locator(".visual-snapshot:visible").count() == 1, "only one reference snapshot is visible")
+        expect(page.evaluate("localStorage.getItem('chronoatlas-v1')") == before_aid, "map comparisons do not alter saved dating answers")
+        expect(page.locator('[data-action="copy"]').get_attribute("data-url") == before_link, "map comparisons do not alter result or share link")
+        no_overflow(page, "desktop Roman map aid")
+        panel.screenshot(path=str(OUTPUT / "chronoatlas-rome-map.png"))
+        for width in [320, 375, 768, 1024]:
+            page.set_viewport_size({"width": width, "height": 900})
+            no_overflow(page, f"{width}px Roman map aid")
+            expect(panel.locator('[data-snapshot="500"] img').is_visible(), f"{width}px map remains visible")
+            if width == 375:
+                panel.screenshot(path=str(OUTPUT / "chronoatlas-rome-mobile.png"))
+        page.set_viewport_size({"width": 1440, "height": 1100})
+        page.click('[data-action="back"]')
+        expect(page.locator('.visual-aid').count() == 0, "unrelated guide routes do not acquire map panels")
+        page.click('[data-era="medieval"]')
+        page.click('[data-chapter="rome"]')
+        expect(page.locator('.visual-aid').count() == 1, "Rome landmark choices offer the pilot")
+        page.click('[data-group="0"]')
+        expect(page.locator('.visual-aid').count() == 1, "Rome window choices keep a single map panel")
+        page.goto(f"{url}/#atlas")
+        page.fill('#atlas-search', 'Rome')
+        expect(page.locator('.visual-aid').count() == 1, "Rome atlas search offers comparison without duplicating it per card")
+        page.fill('#atlas-search', 'no-such-empire')
+        expect(page.locator('.visual-aid').count() == 0, "atlas removes aid when no Rome windows match")
+
         # Every window must be reachable and skip paths must terminate.
         all_ids = [w["id"] for w in windows]
         for window_id in all_ids:
@@ -197,6 +242,10 @@ def main():
         file_page.click('[data-era="first"]')
         file_page.click('[data-window]:first-child')
         expect(file_page.locator('.result-heading').count() == 1, "guide works when index.html is opened directly")
+        file_page.goto(ROOT.joinpath("index.html").as_uri() + "#result/w-rome-ce395")
+        file_page.locator('.visual-aid summary').click()
+        file_page.wait_for_function("document.querySelector('.visual-snapshot:not([hidden]) img').naturalWidth > 0")
+        expect(file_page.locator('.visual-snapshot:visible img').get_attribute('src').endswith('rome-200.svg'), "map SVG works directly from file without fetch")
 
         # Storage-blocked environments should still be fully functional.
         no_storage = browser.new_context(viewport={"width": 375, "height": 800})

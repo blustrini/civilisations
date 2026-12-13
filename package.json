@@ -4,6 +4,6 @@
   "private": true,
   "description": "A build-free historical map dating guide for GitHub Pages",
   "scripts": {
-    "test": "node tests/core.test.js && node tests/site.test.js"
+    "test": "node tests/core.test.js && node tests/site.test.js && node tests/visual_aids.test.js"
   }
 }

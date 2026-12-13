@@ -2,6 +2,7 @@
   'use strict';
   var D = window.ChronoData;
   var C = window.ChronoCore;
+  var V = window.ChronoVisuals;
   var main = document.getElementById('main');
   var key = 'chronoatlas-v1';
   var state = C.initial();
@@ -109,6 +110,7 @@
   }
   function guide() {
     var content = state.stage === 'era' ? eraChoices() : state.stage === 'chapter' ? chapterChoices() : state.stage === 'group' ? groupChoices() : state.stage === 'window' ? windowChoices() : state.stage === 'refine' ? refine() : result();
+    content += V.render(state.chapterId);
     return hero() + '<section class="workspace" aria-label="Interactive map dating guide">' + progress() + '<div class="workspace-body"><div class="guide-main">' + (state.stage !== 'era' ? breadcrumbs() : '') + content + (history.length ? '<div class="guide-controls"><button class="back-button" data-action="back"><span aria-hidden="true">←</span> Previous question</button><button class="text-button" data-action="restart">Start over</button></div>' : '') + '</div>' + sidebar() + '</div></section><div class="below-guide"><div><span class="mini-icon" aria-hidden="true">⌘</span><p><strong>A branching guide, not a giant chart.</strong><span>Pick an era. Follow the evidence. Find your date window.</span></p></div><span>' + (storageWorks ? 'Your progress stays in this browser' : 'Progress is available for this visit only') + ' <span aria-hidden="true">↗</span></span></div>' + (resumeError ? '<p class="source-note">An older or invalid saved session could not be restored. A fresh guide is ready.</p>' : '');
   }
   function atlasCard(w) {
@@ -118,7 +120,8 @@
   }
   function atlasResults() {
     var list = C.filterWindows(filter);
-    return '<div class="atlas-count" role="status">' + list.length + ' of ' + D.windows.length + ' date windows' + (filter.query ? ' matching “' + esc(filter.query) + '”' : '') + '</div><div class="atlas-grid">' + (list.length ? list.map(atlasCard).join('') : '<div class="empty-state"><span aria-hidden="true">⌕</span><h2>No matching windows.</h2><p>Try a different empire, region, or date—or clear your filters.</p><button class="secondary-button" data-action="clear-filters">Clear all filters</button></div>') + '</div>';
+    var visual = list.some(function (w) { return w.chapter === 'rome'; }) ? V.render('rome') : '';
+    return visual + '<div class="atlas-count" role="status">' + list.length + ' of ' + D.windows.length + ' date windows' + (filter.query ? ' matching “' + esc(filter.query) + '”' : '') + '</div><div class="atlas-grid">' + (list.length ? list.map(atlasCard).join('') : '<div class="empty-state"><span aria-hidden="true">⌕</span><h2>No matching windows.</h2><p>Try a different empire, region, or date—or clear your filters.</p><button class="secondary-button" data-action="clear-filters">Clear all filters</button></div>') + '</div>';
   }
   function atlas() {
     var regions = Array.from(new Set([].concat.apply([], D.windows.map(function (w) { return w.regions; })))).sort();

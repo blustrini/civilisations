@@ -1,0 +1,104 @@
+{
+  "sources": {
+    "cliopatria.geojson.zip": {
+      "url": "https://raw.githubusercontent.com/Seshat-Global-History-Databank/cliopatria/refs/tags/v0.2.2/cliopatria.geojson.zip",
+      "sha256": "20d8e38baf8ea958d149883bc9b8e10f72c703bfdc79cb655b4fe16534c2f003"
+    },
+    "ne_110m_land.geojson": {
+      "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_110m_land.geojson",
+      "sha256": "9e0729ee253ca7d7a5c4ae9395fb1902264c5377c52e224d13dd85010e2835d9"
+    }
+  },
+  "projection": "Plate carree; x = 4 * (longitude + 180); y = 4 * (90 - latitude)",
+  "bbox": [
+    -16,
+    22,
+    52,
+    60
+  ],
+  "changes": "Selected POLITY records by inclusive year; omitted other polities and RELATION records; rounded coordinates; SVG viewport crop; editorial colours and labels. Modern physical coastline, not reconstructed ancient shorelines.",
+  "snapshots": [
+    {
+      "year": 200,
+      "file": "rome-200.svg",
+      "records": [
+        {
+          "name": "Roman Empire",
+          "label": "Roman Empire",
+          "colour": "#527963",
+          "fromYear": 197,
+          "toYear": 206,
+          "wikidata": "Q2277"
+        }
+      ]
+    },
+    {
+      "year": 400,
+      "file": "rome-400.svg",
+      "records": [
+        {
+          "name": "Western Roman Empire",
+          "label": "Western Rome",
+          "colour": "#527963",
+          "fromYear": 396,
+          "toYear": 401,
+          "wikidata": "Q42834"
+        },
+        {
+          "name": "Eastern Roman Empire",
+          "label": "Eastern Rome",
+          "colour": "#b57345",
+          "fromYear": 397,
+          "toYear": 401,
+          "wikidata": "Q12544"
+        }
+      ]
+    },
+    {
+      "year": 500,
+      "file": "rome-500.svg",
+      "records": [
+        {
+          "name": "Eastern Roman Empire",
+          "label": "Eastern Rome",
+          "colour": "#b57345",
+          "fromYear": 490,
+          "toYear": 509,
+          "wikidata": "Q12544"
+        },
+        {
+          "name": "Ostrogothic Kingdom",
+          "label": "Ostrogoths",
+          "colour": "#83719e",
+          "fromYear": 500,
+          "toYear": 509,
+          "wikidata": "Q583038"
+        },
+        {
+          "name": "Visigothic Kingdom",
+          "label": "Visigoths",
+          "colour": "#b59b41",
+          "fromYear": 490,
+          "toYear": 509,
+          "wikidata": "Q126936"
+        },
+        {
+          "name": "Vandal Kingdom",
+          "label": "Vandals",
+          "colour": "#578393",
+          "fromYear": 490,
+          "toYear": 522,
+          "wikidata": "Q10416611"
+        },
+        {
+          "name": "Salian Franks",
+          "label": "Salian Franks",
+          "colour": "#a46571",
+          "fromYear": 500,
+          "toYear": 509,
+          "wikidata": "Q939852"
+        }
+      ]
+    }
+  ]
+}
