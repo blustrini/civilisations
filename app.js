@@ -55,17 +55,32 @@
       return '<button class="chapter-option" data-chapter="' + id + '"><span class="option-index">0' + (i + 1) + '</span><span class="chapter-time">' + esc(c.span) + '</span><strong>' + esc(c.title) + '</strong><span>' + esc(c.description) + '</span><span class="chapter-anchors">' + esc(c.anchors || '') + '</span><span class="choice-arrow" aria-hidden="true">↗</span></button>';
     }).join('') + '</div>';
   }
+  function choiceTells(tells) {
+    if (!tells) return '';
+    return '<span class="choice-tells"><span class="choice-tell"><span class="tell-label">Look for</span><span>' + esc(tells.lookFor) + '</span></span>' + (tells.laterIf ? '<span class="choice-tell later-tell"><span class="tell-label">Later if</span><span>' + esc(tells.laterIf) + '</span></span>' : '') + '</span>';
+  }
   function groupChoices() {
     var chapter = C.byId(D.chapters, state.chapterId);
-    return '<div class="question-header"><div><p class="eyebrow">02 / FOLLOW THE BIG CHANGES</p><h2 id="question-title" tabindex="-1">Which landmarks fit your map?</h2><p>' + esc(chapter.description) + '</p></div></div><div class="group-options">' + C.groups(chapter.id).map(function (g, i) {
-      return '<button class="group-option" data-group="' + g.id + '"><span class="option-index">0' + (i + 1) + '</span><span class="group-content"><strong>' + esc(g.title) + '</strong><span>Through ' + esc(g.last.charAt(0).toLowerCase() + g.last.slice(1)) + '</span></span><span class="group-time">' + esc(C.range(g.start, g.end)) + '</span><span class="choice-arrow" aria-hidden="true">→</span></button>';
+    return '<div class="question-header"><div><p class="eyebrow">02 / FOLLOW THE BIG CHANGES</p><h2 id="question-title" tabindex="-1">Which landmarks fit your map?</h2><p>' + esc(chapter.description) + '</p><p>Compare “Look for” with “Later if.” A familiar border can persist into several later blocks.</p></div></div><div class="group-options">' + C.groups(chapter.id).map(function (g, i) {
+      return '<button class="group-option" data-group="' + g.id + '"><span class="option-index">0' + (i + 1) + '</span><span class="group-content"><span class="group-time">' + esc(C.range(g.start, g.end)) + '</span><strong>' + esc(g.title) + '</strong><span>Through: ' + esc(g.last) + '</span>' + choiceTells(g.tells) + '</span><span class="choice-arrow" aria-hidden="true">→</span></button>';
     }).join('') + '</div>';
+  }
+  function neighboringGroups() {
+    var groups = C.groups(state.chapterId);
+    var index = groups.findIndex(function (g) { return g.id === state.groupId; });
+    if (groups.length < 2) return '';
+    return '<nav class="choice-navigation" aria-label="Neighboring landmark blocks">' + [index - 1, index + 1].map(function (i, direction) {
+      var g = groups[i];
+      if (!g) return '';
+      return '<button data-group="' + g.id + '"><span class="tell-label">' + (direction ? 'Compare later →' : '← Compare earlier') + '</span><span>' + esc(C.range(g.start, g.end)) + '</span><span>' + esc(g.title) + '</span></button>';
+    }).join('') + '</nav>';
   }
   function windowChoices() {
     var group = C.byId(C.groups(state.chapterId), state.groupId);
-    return '<div class="question-header"><div><p class="eyebrow">02 / READ THE BORDERS</p><h2 id="question-title" tabindex="-1">Which political picture matches?</h2><p>Look for a combination of clues, not just one familiar name. Changes may occur within each range.</p></div></div><div class="window-options">' + group.windows.map(function (w) {
-      return '<button class="window-option" data-window="' + w.id + '"><span class="window-option-top"><span class="chapter-time">' + esc(C.range(w.start, w.end)) + '</span><span class="choice-arrow" aria-hidden="true">↗</span></span><strong>' + esc(w.title) + '</strong><ul>' + w.clues.map(function (clue) { return '<li>' + esc(clue) + '</li>'; }).join('') + '</ul><span class="region-label">' + esc(w.regions.join(' / ')) + '</span></button>';
-    }).join('') + '</div>';
+    var hasTells = group.windows.some(function (w) { return !!w.tells; });
+    return '<div class="question-header"><div><p class="eyebrow">02 / READ THE BORDERS</p><h2 id="question-title" tabindex="-1">Which political picture matches?</h2><p>' + (hasTells ? 'Use “Look for” to find a match and “Later if” to know when to compare a later window. Read the other clues as a cross-check.' : 'Look for a combination of clues, not just one familiar name. Changes may occur within each range.') + '</p></div></div>' + (hasTells ? '<p class="choice-note">Changes can happen within a range. “Later if” is a comparison prompt, not an exact cutoff. A cropped region or missing label is not evidence that a change has not happened.</p>' : '') + '<div class="window-options">' + group.windows.map(function (w) {
+      return '<button class="window-option" data-window="' + w.id + '"><span class="window-option-top"><span class="chapter-time">' + esc(C.range(w.start, w.end)) + '</span><span class="choice-arrow" aria-hidden="true">↗</span></span><strong>' + esc(w.title) + '</strong>' + choiceTells(w.tells) + '<ul>' + w.clues.map(function (clue) { return '<li>' + esc(clue) + '</li>'; }).join('') + '</ul><span class="region-label">' + esc(w.regions.join(' / ')) + '</span></button>';
+    }).join('') + '</div>' + neighboringGroups();
   }
   function refine() {
     var w = C.byId(D.windows, state.windowId);
@@ -99,7 +114,7 @@
   function atlasCard(w) {
     var target = C.target(w.start);
     var narrow = C.count(w.start, w.end) <= target.limit;
-    return '<article class="atlas-card"><div class="atlas-card-top"><span class="chapter-time">' + esc(C.range(w.start, w.end)) + '</span><span class="precision-chip ' + (narrow ? '' : 'wide') + '">' + C.count(w.start, w.end) + ' possible years</span></div><h3>' + esc(w.title) + '</h3><ul>' + w.clues.map(function (clue) { return '<li>' + esc(clue) + '</li>'; }).join('') + '</ul><div class="atlas-card-bottom"><span class="region-label">' + esc(w.regions.join(' / ')) + '</span><button data-open="' + w.id + '">Investigate <span aria-hidden="true">↗</span></button></div></article>';
+    return '<article class="atlas-card"><div class="atlas-card-top"><span class="chapter-time">' + esc(C.range(w.start, w.end)) + '</span><span class="precision-chip ' + (narrow ? '' : 'wide') + '">' + C.count(w.start, w.end) + ' possible years</span></div><h3>' + esc(w.title) + '</h3>' + choiceTells(w.tells) + '<ul>' + w.clues.map(function (clue) { return '<li>' + esc(clue) + '</li>'; }).join('') + '</ul><div class="atlas-card-bottom"><span class="region-label">' + esc(w.regions.join(' / ')) + '</span><button data-open="' + w.id + '">Investigate <span aria-hidden="true">↗</span></button></div></article>';
   }
   function atlasResults() {
     var list = C.filterWindows(filter);

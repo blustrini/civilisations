@@ -58,6 +58,37 @@ test('router groups contain every window exactly once, in chronological order', 
     });
   });
 });
+test('every landmark block has paired visual tells keyed to its first window', function () {
+  var used = [];
+  D.chapters.forEach(function (ch) {
+    var groups = C.groups(ch.id);
+    if (groups.length < 2) return;
+    groups.forEach(function (g) {
+      var first = g.windows[0].id;
+      assert(g.tells && g.tells.lookFor && g.tells.laterIf, first);
+      assert.deepStrictEqual(g.tells, { lookFor: D.groupTells[first][0], laterIf: D.groupTells[first][1] });
+      used.push(first);
+    });
+  });
+  assert.deepStrictEqual(used.sort(), Object.keys(D.groupTells).sort(), 'No orphaned landmark tells after regrouping');
+});
+test('every modern-era window has a look-for tell and all but the last have a later comparison', function () {
+  D.windows.filter(function (w) { return C.byId(D.chapters, w.chapter).era === 'modern'; }).forEach(function (w) {
+    assert(w.tells && w.tells.lookFor, w.id);
+    assert.strictEqual(!!w.tells.laterIf, w.end < D.coverageEnd, w.id);
+  });
+});
+test('Cold War tells distinguish occupation zones, German states, and divided Vietnam', function () {
+  var occupation = C.byId(D.windows, 'w-contemporary-ce1945').tells;
+  var early = C.byId(D.windows, 'w-contemporary-ce1949').tells;
+  var later = C.byId(D.windows, 'w-contemporary-ce1954').tells;
+  assert(occupation.lookFor.includes('occupation ZONES'));
+  assert(early.lookFor.includes('East and West states'));
+  assert(early.lookFor.includes('Vietnam NOT yet divided at the 17th parallel'));
+  assert(early.laterIf.includes('Germany remains divided'));
+  assert(later.lookFor.includes('North and South Vietnam separated near the 17th parallel'));
+  assert(C.byId(D.windows, 'w-contemporary-ce1975').tells.laterIf.includes('divided Germany still fits'));
+});
 test('initial, era, group, and candidate states validate', function () {
   assert(C.validState(C.initial()));
   D.windows.forEach(function (w) { assert(C.validState(stateFor(w)), w.id); });
@@ -112,6 +143,13 @@ test('atlas supports case-insensitive clue search and combined filters', functio
   assert(list.length > 0);
   list.forEach(function (w) { assert(C.byId(D.chapters, w.chapter).era === 'modern'); assert(w.regions.indexOf('China') >= 0); });
   assert.strictEqual(C.filterWindows({ query: 'there-is-no-such-civilization' }).length, 0);
+});
+test('atlas searches the visual tells without treating them as cross-check evidence', function () {
+  var early = C.byId(D.windows, 'w-contemporary-ce1949');
+  var list = C.filterWindows({ query: 'Germany alone cannot choose', era: 'modern', region: 'China' });
+  assert.deepStrictEqual(list.map(function (w) { return w.id; }), [early.id]);
+  assert(!early.clues.some(function (clue) { return clue.includes('Germany alone cannot choose'); }));
+  assert.deepStrictEqual(C.bounds(early.id, []), { start: 1949, end: 1953 });
 });
 test('precision filter excludes wide starting windows without inventing dates', function () {
   var list = C.filterWindows({ narrow: true });

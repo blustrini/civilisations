@@ -38,11 +38,12 @@ def no_overflow(page, label):
 
 
 def main():
-    handler = functools.partial(QuietHandler, directory=str(ROOT))
+    # Serve beneath a project subpath, like username.github.io/repository/.
+    handler = functools.partial(QuietHandler, directory=str(ROOT.parent))
     server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
-    url = f"http://127.0.0.1:{server.server_port}"
+    url = f"http://127.0.0.1:{server.server_port}/{ROOT.name}"
     errors = []
     external = []
     with sync_playwright() as p:
@@ -62,6 +63,7 @@ def main():
 
         # First era: a candid wide result, backtracking, restart, saved progress.
         page.click('[data-era="first"]')
+        expect("Later if" not in page.locator(".question-header").inner_text(), "early windows do not refer to modern-only tell labels")
         page.locator("[data-window]").nth(1).click()
         expect("More clues needed" in page.inner_text("main"), "wide early window is not presented as exact")
         page.click('[data-action="back"]')
@@ -75,6 +77,29 @@ def main():
         page.click('[data-era="modern"]')
         page.click('[data-chapter="contemporary"]')
         expect(page.locator("[data-group]").count() > 1, "large chapters use landmark subtrees")
+        expect(page.locator(".group-option .choice-tells").count() == 5, "every landmark block has visual routing tells")
+        cold_war = page.locator('[data-group="2"]')
+        expect("A divided Germany alone does NOT" in cold_war.inner_text(), "landmarks explain why a familiar border can persist into a later block")
+        expect(cold_war.evaluate("el => { const title = el.querySelector('.group-content > strong').getBoundingClientRect(); const tells = el.querySelector('.choice-tells').getBoundingClientRect(); return tells.y > title.bottom && Math.abs(tells.x - title.x) < 1; }"), "landmark tells align below the title, not in an implicit grid column")
+        no_overflow(page, "desktop landmark tells")
+        page.screenshot(path=str(OUTPUT / "chronoatlas-landmark-tells.png"), full_page=True)
+        cold_war.click()
+        early = page.locator('[data-window="w-contemporary-ce1949"]')
+        expect("Vietnam NOT yet divided at the 17th parallel" in early.inner_text(), "early Cold War card has an explicit negative tell")
+        expect("Germany remains divided" in early.inner_text(), "later comparison does not mistake divided Germany for a cutoff")
+        expect("North and South Vietnam separated near the 17th parallel" in page.locator('[data-window="w-contemporary-ce1954"]').inner_text(), "next card supplies the contrasting positive tell")
+        no_overflow(page, "desktop window tells")
+        page.screenshot(path=str(OUTPUT / "chronoatlas-window-tells.png"), full_page=True)
+        page.locator('.choice-navigation [data-group="3"]').click()
+        expect(page.locator('[data-window="w-contemporary-ce1975"]').count() == 1, "later comparison crosses a landmark boundary")
+        page.reload()
+        expect(page.locator('[data-window="w-contemporary-ce1975"]').count() == 1, "comparison choice survives reload")
+        page.click('[data-action="back"]')
+        expect(page.locator('[data-window="w-contemporary-ce1949"]').count() == 1, "backtracking restores the block before comparison")
+        page.locator('.choice-navigation [data-group="1"]').click()
+        expect(page.locator('[data-window="w-contemporary-ce1945"]').count() == 1, "earlier comparison crosses a landmark boundary")
+        page.click('[data-action="back"]')
+        page.click('[data-action="back"]')
         latest = page.locator('[data-group]').last
         latest.click()
         windows = page.evaluate("ChronoData.windows")
@@ -148,6 +173,14 @@ def main():
             no_overflow(page, f"{width}px guide")
             if width == 375:
                 page.screenshot(path=str(OUTPUT / "chronoatlas-mobile.png"), full_page=True)
+            page.click('[data-era="modern"]')
+            page.click('[data-chapter="contemporary"]')
+            no_overflow(page, f"{width}px landmark tells")
+            page.click('[data-group="2"]')
+            no_overflow(page, f"{width}px window tells and comparison navigation")
+            expect(page.locator('[data-window="w-contemporary-ce1949"] .later-tell').is_visible(), f"{width}px later tell stays visible")
+            if width == 375:
+                page.screenshot(path=str(OUTPUT / "chronoatlas-mobile-tells.png"), full_page=True)
             page.goto(f"{url}/#atlas")
             no_overflow(page, f"{width}px atlas")
             page.goto(f"{url}/#about")
@@ -158,6 +191,12 @@ def main():
         page.keyboard.press("Tab")
         expect(page.evaluate("document.activeElement.className") == "skip-link", "skip link is first keyboard stop")
         expect(page.locator('[aria-current="page"]').count() == 1, "navigation marks the current page")
+
+        file_page = context.new_page()
+        file_page.goto(ROOT.joinpath("index.html").as_uri())
+        file_page.click('[data-era="first"]')
+        file_page.click('[data-window]:first-child')
+        expect(file_page.locator('.result-heading').count() == 1, "guide works when index.html is opened directly")
 
         # Storage-blocked environments should still be fully functional.
         no_storage = browser.new_context(viewport={"width": 375, "height": 800})
@@ -170,6 +209,7 @@ def main():
         offline_page.click('[data-window]:first-child')
         expect(offline_page.locator('.result-heading').count() == 1, "guide completes without persistent storage")
 
+        external = [u for u in external if not u.startswith("file://")]
         expect(not external, f"no third-party network requests ({len(external)} observed)")
         expect(not errors, f"no browser JavaScript errors ({len(errors)} observed)")
         browser.close()

@@ -261,6 +261,80 @@ h2 { font-family: var(--serif); font-size: 28px; letter-spacing: -.75px; line-he
 .inline-button { margin-top: 25px; }
 .noscript { max-width: 600px; margin: 50px auto; padding: 25px; border: 1px solid var(--line); }
 
+/* Paired visual tells distinguish a match from a reason to look later. */
+.group-content { display: flex; flex-direction: column; align-items: stretch; min-width: 0; flex: 1; }
+.group-content .group-time { margin-left: 0; text-align: left; white-space: normal; }
+.choice-tells { display: grid; gap: 11px; margin-top: 14px; font-size: 12px; line-height: 1.75; }
+.choice-tell { display: grid; gap: 4px; padding-left: 11px; border-left: 2px solid #a5b98c; color: #405b38; }
+.later-tell { border-color: #cbb78e; color: #75603e; }
+.tell-label { display: block; font-size: 10px; font-weight: 650; letter-spacing: .6px; color: inherit; }
+.choice-note { margin: -5px 0 20px; padding: 12px 14px; background: #f3f3e9; border-radius: 4px; font-size: 12px; line-height: 1.8; color: #747b67; }
+.choice-navigation { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+.choice-navigation button { display: grid; gap: 5px; flex: 1 1 200px; min-width: 0; padding: 14px; text-align: left; border: 1px dashed #cfd7c4; border-radius: 4px; background: #f8f9f3; color: #61744f; font-size: 12px; line-height: 1.7; }
+.choice-navigation button:hover { background: var(--soft-green); border-color: #93a77b; }
+
+@media (max-width: 600px) {
+  .group-option .group-content { width: auto; flex-basis: calc(100% - 27px); }
+}
+
+/* Keep secondary information readable, even in the compact atlas layout. */
+.site-header nav a { font-size: 13px; }
+.header-note { font-size: 11px; }
+.hero-description { font-size: 14px; max-width: 400px; }
+.hero-meta { font-size: 11px; }
+.eyebrow { font-size: 10px; }
+.progress li { font-size: 12px; }
+.step-number { font-size: 10px; width: 28px; height: 28px; }
+.question-header .eyebrow { font-size: 10px; }
+.question-header p:not(.eyebrow) { font-size: 13px; }
+.quiet-tag { font-size: 10px; }
+.era-option-title { font-size: 13px; }
+.era-option-description { font-size: 12px; }
+.era-time { font-size: 11px; }
+.era-time-name { font-size: 10px; }
+.era-icon { width: 42px; height: 42px; }
+.era-option { padding: 17px; }
+.unsure { font-size: 11px; }
+.sidebar-heading .eyebrow { font-size: 9px; }
+.detective-tips strong { font-size: 12px; }
+.detective-tips p, .sidebar-note p, .sidebar-note strong { font-size: 11px; }
+.detective-tips li > span { font-size: 10px; }
+.sidebar-stat > span { font-size: 10px; }
+.below-guide p { font-size: 11px; }
+.below-guide p span, .below-guide > span { font-size: 10px; }
+.site-footer { font-size: 10px; }
+.trail { font-size: 11px; }
+.trail-label { font-size: 9px; }
+.chapter-time { font-size: 12px; }
+.chapter-option > span:not([class]) { font-size: 12px; }
+.chapter-anchors { font-size: 10px; }
+.group-content strong { font-size: 14px; }
+.group-content > span, .group-time { font-size: 12px; }
+.window-option ul, .atlas-card ul { font-size: 12px; }
+.region-label { font-size: 10px; }
+.back-button, .text-button, .finish-button { font-size: 12px; }
+.transition-note { font-size: 12px; }
+.refine-option strong { font-size: 14px; }
+.refine-option > span:nth-child(2) > span { font-size: 12px; }
+.result-top .eyebrow { font-size: 10px; }
+.result-badge { font-size: 10px; }
+.result-heading p { font-size: 14px; }
+.metric-label { font-size: 9px; }
+.result-metrics .small-metric { font-size: 13px; }
+.result-caveat p { font-size: 12px; }
+.evidence-list li { font-size: 12px; }
+.evidence-list small { font-size: 10px; }
+.next-clue .eyebrow { font-size: 9px; }
+.next-clue p, .next-clue a { font-size: 12px; }
+.primary-button, .secondary-button { font-size: 12px; }
+.source-note { font-size: 11px; }
+.page-intro > p:last-child { font-size: 14px; }
+.checkbox-label, .atlas-filter-bottom .text-button, .atlas-warning, .atlas-count { font-size: 12px; }
+.precision-chip { font-size: 10px; }
+.atlas-card-bottom button { font-size: 12px; }
+.note-card .eyebrow { font-size: 10px; }
+.note-card p { font-size: 13px; }
+
 @media (min-width: 1450px) {
   .hero { min-height: 415px; }
   .hero-description { font-size: 14px; max-width: 400px; }
@@ -469,6 +543,50 @@ h2 { font-family: var(--serif); font-size: 28px; letter-spacing: -.75px; line-he
   .note-card h2 { font-size: 26px; }
   .note-card p { font-size: 11px; }
   .field-examples { grid-template-columns: 1fr; gap: 22px; }
+}
+
+@media (max-width: 850px) {
+  .era-option-description { font-size: 11px; }
+  .question-header p:not(.eyebrow) { font-size: 12px; }
+  .window-option ul, .atlas-card ul { font-size: 12px; }
+  .chapter-option > span:not([class]), .group-content > span { font-size: 12px; }
+}
+
+@media (max-width: 600px) {
+  .hero-description { font-size: 13px; }
+  .hero-meta { font-size: 10px; }
+  .hero .eyebrow { font-size: 8px; }
+  .progress li { font-size: 8px; }
+  .question-header .eyebrow { font-size: 9px; }
+  .era-option-title { font-size: 12px; }
+  .era-option-description { font-size: 11px; }
+  .era-time { font-size: 10px; }
+  .unsure { font-size: 11px; }
+  .below-guide p { font-size: 11px; }
+  .below-guide p span, .below-guide > span { font-size: 10px; }
+  .site-footer { font-size: 9px; }
+  .trail { font-size: 10px; }
+  .trail-label { font-size: 8px; }
+  .group-content strong { font-size: 13px; }
+  .group-time { font-size: 11px; }
+  .window-option .region-label { font-size: 10px; }
+  .guide-controls button { font-size: 12px; }
+  .transition-note { font-size: 12px; }
+  .refine-option strong { font-size: 13px; }
+  .refine-option > span:nth-child(2) > span { font-size: 12px; }
+  .finish-button { font-size: 12px; }
+  .metric-label { font-size: 8px; letter-spacing: .5px; }
+  .result-metrics .small-metric { font-size: 11px; }
+  .result-heading p, .evidence-list li, .next-clue p, .next-clue a { font-size: 12px; }
+  .evidence-list small { font-size: 10px; }
+  .primary-button, .secondary-button { font-size: 12px; }
+  .page-intro .eyebrow { font-size: 9px; }
+  .page-intro > p:last-child { font-size: 13px; }
+  .checkbox-label, .atlas-filter-bottom .text-button, .atlas-warning, .atlas-count { font-size: 11px; }
+  .select-label select, .search-label input { font-size: 12px; }
+  .atlas-card-bottom button { font-size: 12px; }
+  .atlas-card-bottom .region-label { font-size: 10px; }
+  .note-card p, .field-examples p { font-size: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

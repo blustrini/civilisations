@@ -25,6 +25,7 @@ All assets use relative paths, so both project pages (`username.github.io/reposi
 ## Features
 
 - Five-era router, chapter subtrees, and political-configuration choices.
+- Paired “Look for” / “Later if” map tells on landmark blocks and modern-era windows, with adjacent-block navigation for comparison.
 - Independent before / after / unclear cross-checks.
 - Honest inclusive date ranges, actual possible-year counts, and precision-target status.
 - Searchable reference atlas with era, region, and precision filters.
@@ -59,9 +60,11 @@ Political maps vary: de facto control, recognized sovereignty, claims, administr
 | `app.js` | Interface, routing, local persistence, sharing, accessibility |
 | `tests/` | Dependency-free Node checks and optional real-browser checks |
 
-To add a candidate window, edit the pipe-delimited block in `data.js`. Its columns are `chapter|start|end|title|comma-separated regions|tilde-separated clues`. Negative years mean BCE. Window IDs are generated in chronological order; once sharing is in use, append new records rather than inserting or reordering existing ones, or migrate to explicit stable IDs first. Existing share links rely on these IDs.
+To add a candidate window, edit the pipe-delimited block in `data.js`. Its columns are `chapter|start|end|title|comma-separated regions|tilde-separated clues`. Negative years mean BCE. IDs are derived from chapter and start year (for example, `w-contemporary-ce1994`), so adding or reordering other windows does not break existing links. Changing an existing window’s chapter or start year changes its ID; preserve or migrate its old ID if it is already shared. Milestone IDs similarly derive from chapter and transition year, so transition years must be unique within each chapter.
 
 To add a cross-check, add a milestone with its chapter, transition year, region, question, and explicit before/after observations. It will appear only inside applicable candidate ranges. Test both sides and the unknown path.
+
+Routing tells are separate from cross-check evidence. `groupTells` is keyed by a block’s first window ID; `tellRows` adds `lookFor` and `laterIf` prompts to colonial, revolutionary, and contemporary windows. Describe an observable political configuration and its contrasting later configuration, not just an event name. “Later if” invites comparison, not an exact cutoff: some changes happen inside a window, and a missing label never proves a negative. The atlas searches these prompts too; results do not count them as confirmed evidence.
 
 ## Test
 

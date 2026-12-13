@@ -16,7 +16,8 @@
     var result = [];
     for (var i = 0; i < list.length; i += size) {
       var slice = list.slice(i, i + size);
-      result.push({ id: String(result.length), start: slice[0].start, end: slice[slice.length - 1].end, windows: slice, title: slice[0].title, last: slice[slice.length - 1].title });
+      var tells = data.groupTells[slice[0].id];
+      result.push({ id: String(result.length), start: slice[0].start, end: slice[slice.length - 1].end, windows: slice, title: slice[0].title, last: slice[slice.length - 1].title, tells: tells ? { lookFor: tells[0], laterIf: tells[1] } : null });
     }
     return result;
   }
@@ -73,7 +74,7 @@
     var query = (options.query || '').toLowerCase().trim();
     return data.windows.filter(function (w) {
       var chapter = byId(data.chapters, w.chapter);
-      return (!options.era || chapter.era === options.era) && (!options.region || w.regions.indexOf(options.region) !== -1) && (!options.narrow || count(w.start, w.end) <= target(w.start).limit) && (!query || [w.title, range(w.start, w.end), chapter.title].concat(w.clues, w.regions).join(' ').toLowerCase().indexOf(query) !== -1);
+      return (!options.era || chapter.era === options.era) && (!options.region || w.regions.indexOf(options.region) !== -1) && (!options.narrow || count(w.start, w.end) <= target(w.start).limit) && (!query || [w.title, range(w.start, w.end), chapter.title].concat(w.clues, w.regions, w.tells ? [w.tells.lookFor, w.tells.laterIf] : []).join(' ').toLowerCase().indexOf(query) !== -1);
     });
   }
   root.ChronoCore = { byId: byId, year: year, range: range, count: count, chapterWindows: chapterWindows, groups: groups, bounds: bounds, nextMilestone: nextMilestone, target: target, initial: initial, validState: validState, filterWindows: filterWindows };

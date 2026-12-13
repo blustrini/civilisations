@@ -216,9 +216,140 @@ contemporary|2011|2013|South Sudan; pre-2014 Crimea|Africa,Europe|South Sudan is
 contemporary|2014|2021|Russian control of Crimea; Afghan republic|Europe,Asia|Russia occupies and claims annexation of Crimea; sovereignty remains disputed internationally~The Afghan republic falls in August 2021
 contemporary|2022|2026|The war in Ukraine; Syria’s transition|Europe,Near East,Asia|Russia’s full-scale invasion of Ukraine begins in 2022; claimed borders differ from control~The fall of Assad’s regime in Syria is a late-2024 marker, not a feature of this entire window`;
 
-  var windows = raw.split('\n').map(function (line, index) {
+  var windows = raw.split('\n').map(function (line) {
     var p = line.split('|');
-    return { id: 'w' + String(index + 1).padStart(3, '0'), chapter: p[0], start: Number(p[1]), end: Number(p[2]), title: p[3], regions: p[4].split(','), clues: p[5].split('~') };
+    return { id: 'w-' + p[0] + '-' + (Number(p[1]) < 0 ? 'bce' : 'ce') + Math.abs(Number(p[1])), chapter: p[0], start: Number(p[1]), end: Number(p[2]), title: p[3], regions: p[4].split(','), clues: p[5].split('~') };
+  });
+
+  // Routing aids summarize the existing outline, not independent evidence.
+  // Key landmark cues by the first window's stable ID, not a group's index.
+  // Each pair describes what to look for and what suggests the LATER block.
+  var groupTells = {
+    'w-rome-ce1': ['One Roman Mediterranean, Parthian Persia, and Han China (or its late fragmentation).', 'China is split into Wei, Shu, and Wu, or Persia is labeled Sasanian rather than Parthian.'],
+    'w-rome-ce220': ['Three Kingdoms or Jin China; Sasanian Persia; Rome may have rival imperial territories.', 'Constantinople is the Roman imperial center, with Gupta power expanding in northern India.'],
+    'w-rome-ce330': ['Constantinople, East and West Rome, or successor kingdoms taking Roman provinces; western emperors may still appear.', 'Italy is ruled by Odoacer or the Ostrogoths, NOT a western Roman emperor.'],
+    'w-rome-ce476': ['Odoacer or Ostrogoths in Italy, then Byzantine reconquests; China remains divided for most of this block.', 'Sui controls BOTH northern and southern China, rather than Sui in the north and Chen in the south.'],
+    'w-rome-ce589': ['A reunited Sui or early Tang China; Byzantines and Sasanians still contest the Near East.', 'Arab conquests extend beyond Arabia into Byzantine or Sasanian territory.'],
+    'w-caliphates-ce632': ['Arab rule spreading through former Byzantine and Persian lands; later an Umayyad realm reaching Iberia.', 'The main caliphate is labeled Abbasid, NOT Umayyad.'],
+    'w-caliphates-ce750': ['Abbasids in the Near East; independent Umayyad Córdoba; Charlemagne or the three Frankish kingdoms.', 'The Carolingian realm has fragmented further, while China moves from late Tang toward the Five Dynasties.'],
+    'w-caliphates-ce888': ['Late Tang, Five Dynasties, or early Song China; Fatimids emerge and take Egypt; taifa Spain appears later.', 'Seljuks hold Baghdad; then look for Norman England, Crusader states, or Jin in northern China.'],
+    'w-caliphates-ce1055': ['Seljuk Baghdad or Anatolia; Norman England; Crusader states; Egypt is still Fatimid before 1171.', 'Egypt is Ayyubid under Saladin or his successors, NOT Fatimid.'],
+    'w-caliphates-ce1171': ['Ayyubid Egypt; Jerusalem changes hands; Constantinople may be Byzantine or, after 1204, Latin.', 'A Mongol Empire is explicitly shown in the steppe, alongside the new Delhi Sultanate.'],
+    'w-mongols-ce1206': ['Mongol expansion across Eurasia; Jin or Southern Song in China; Abbasids still in Baghdad before 1258.', 'Baghdad is under Mongol control; later look for rival khanates and Yuan rule over all China.'],
+    'w-mongols-ce1258': ['Mongol khanates, Southern Song giving way to Yuan, and a small emerging Ottoman polity.', 'Ottomans hold Bursa; Persia later fragments after the Ilkhanate, and Ming replaces Yuan in China.'],
+    'w-mongols-ce1326': ['Ottomans expand from Bursa into Europe; Persia fragments; Yuan gives way to Ming; Timur begins expanding.', 'Timur’s conquests reach Delhi or Syria, or Ottoman territory is divided after Ankara.'],
+    'w-mongols-ce1389': ['Timur or his successors; Ottoman division then recovery; Constantinople changes from Byzantine to Ottoman.', 'Muscovy expands toward Novgorod, while Castile and Aragon approach their dynastic union; Granada still remains.'],
+    'w-mongols-ce1462': ['Muscovy expanding under Ivan III; Castile and Aragon becoming linked; an independent Granada still in Iberia.', 'Granada has been absorbed into Spain, or Spanish Caribbean possessions are explicitly shown.'],
+    'w-colonial-ce1492': ['Early Spanish Atlantic possessions; Aztec and Inca territories give way to Spanish Mexico and Peru.', 'Russia is styled a tsardom, or the Spanish and Austrian Habsburg possessions are shown as separate branches.'],
+    'w-colonial-ce1547': ['Russian expansion toward Kazan and Siberia; a Polish-Lithuanian Commonwealth; early Dutch or Tokugawa labels.', 'Later Jin expands against Ming, or the Thirty Years’ War is explicitly mapped in central Europe.'],
+    'w-colonial-ce1618': ['Ming giving way to Qing; Portugal separates from Spain; Dutch New Netherland becomes English New York.', 'Qing holds Taiwan, or Ottoman Hungary is being reduced by Holy League conquests.'],
+    'w-colonial-ce1683': ['Qing Taiwan; Ottoman retreat in Hungary; Great Britain and the Russian Empire appear; Canada is still French before the war.', 'The Seven Years’ War changes control in Quebec or Bengal, or Canada is already British.'],
+    'w-colonial-ce1756': ['French North America changes hands; British Canada; Poland’s First Partition; the Thirteen Colonies are still British before independence.', 'The United States is explicitly claiming independence or appears as a separate state.'],
+    'w-revolutions-ce1776': ['A new United States; revolutionary or Napoleonic France; the Holy Roman Empire gives way to the Confederation of the Rhine.', 'French imperial control is retreating, or Europe shows the Congress of Vienna’s German Confederation and united Netherlands.'],
+    'w-revolutions-ce1812': ['Vienna’s borders; new Latin American states; Belgium separates; Texas changes from Mexican to independent to American.', 'California and the Southwest are US territory rather than Mexican; later look for a unified Italy or Germany.'],
+    'w-revolutions-ce1848': ['The US reaches the Pacific; a new Italy and then German Empire; much of Africa is still outside European colonial partitions.', 'European colonial territories are spreading across Africa in the Scramble for Africa.'],
+    'w-revolutions-ce1885': ['Partitioned colonial Africa; Taiwan changes from Qing to Japanese; US overseas possessions; Norway becomes independent.', 'A Union of South Africa appears, China becomes a republic, or Ottoman Libya and the Balkans change hands.'],
+    'w-revolutions-ce1910': ['Union of South Africa; late Qing or new Republic of China; Ottoman losses in Libya and the Balkans.', 'First World War front lines or occupations of German colonies are explicitly shown.'],
+    'w-contemporary-ce1914': ['The old European empires or their post-WWI successor states; Manchukuo may appear, but Ethiopia remains independent before 1936.', 'Ethiopia is occupied by Italy, Austria is absorbed into Germany, or WWII conquests and postwar occupation zones appear.'],
+    'w-contemporary-ce1936': ['Axis conquests, then occupation zones in Germany and Korea; India and Pakistan separate near the end of this block.', 'East and West Germany are STATES, not just occupation zones, or the PRC controls mainland China.'],
+    'w-contemporary-ce1949': ['Two German states and the PRC; Vietnam is first French Indochina, then divided North/South; Bangladesh appears near the end.', 'Angola or Mozambique is independent, or South Vietnam has fallen. A divided Germany alone does NOT keep you in the earlier block.'],
+    'w-contemporary-ce1975': ['Independent former Portuguese colonies; later Zimbabwe, a reunited Germany, and the USSR’s successor states.', 'Montenegro is separate from Serbia; later look for Kosovo or South Sudan.'],
+    'w-contemporary-ce2006': ['Separate Serbia and Montenegro; then South Sudan, changes in control of Crimea, or Ukraine war front lines.', 'The map depicts a date after 2026; this guide does not cover it.']
+  };
+
+  // More explicit contrasts for the later eras. These are comparison prompts:
+  // a transition can occur WITHIN a window, and an unseen label proves nothing.
+  // chapter|start|look for|compare a later window if
+  var tellRows = `colonial|1492|Granada is now Spanish; early Spanish Caribbean expansion, but no Tordesillas line yet.|A Treaty of Tordesillas division is explicitly marked.
+colonial|1494|A Tordesillas division or early Atlantic claims; Persia is not yet labeled Safavid.|Persia is labeled Safavid, while Mamluks still hold Egypt and Syria.
+colonial|1501|Safavid Persia alongside Mamluk Egypt and Syria; Aztec and Inca empires still present.|Egypt and Syria are Ottoman, NOT Mamluk.
+colonial|1517|Ottoman Egypt and Syria; Aztec territory still survives before the conquest within this window.|The former Aztec heartland is shown under Spanish control.
+colonial|1521|Spanish Mexico, but no Mughal state in northern India yet.|A Mughal state is explicitly shown in northern India.
+colonial|1526|Early Mughal northern India; Inca rule still shown in Peru before the conquest.|Spain controls the former Inca heartlands in Peru.
+colonial|1533|Spanish Peru; Moscow still uses the grand-duchy title rather than tsardom.|Russia is explicitly styled a tsardom. An ordinary Russia label may not distinguish this.
+colonial|1547|A Russian tsardom expanding toward Kazan and Astrakhan; Charles V’s Habsburg possessions still linked.|Spanish and Austrian Habsburg branches are explicitly distinguished.
+colonial|1556|Separate Spanish and Austrian Habsburg branches; Poland and Lithuania have not yet formed the Commonwealth.|A Polish-Lithuanian Commonwealth is explicitly identified.
+colonial|1569|Polish-Lithuanian Commonwealth; Portugal still outside the Iberian Union.|Spain and Portugal are explicitly shown sharing a monarch, not merely using similar colors.
+colonial|1580|Spain and Portugal in dynastic union; early Russian expansion into Siberia.|An explicitly identified Dutch Republic or a unified Toyotomi Japan points toward the next window.
+colonial|1588|Dutch Republic or Toyotomi Japan; Spain and Portugal remain in dynastic union.|Japan is labeled Tokugawa, rather than Toyotomi; compare the next window and its cross-check.
+colonial|1600|Early Tokugawa Japan, but no clearly established Jamestown or Quebec settlement yet.|Jamestown or French Quebec is explicitly marked, not merely a broad colonial claim.
+colonial|1607|Jamestown and Quebec settlements; Ming China; Europe before the Thirty Years’ War.|Later Jin holdings in Liaodong or explicitly mapped Thirty Years’ War territories appear.
+colonial|1618|Later Jin expands against Ming; central Europe is in the Thirty Years’ War.|Swedish intervention in Germany or Russia reaching the Pacific is explicitly shown.
+colonial|1629|Swedish intervention in Germany; Portugal still in the Iberian Union; Russia reaches the Pacific.|Portugal is explicitly independent of Spain again.
+colonial|1640|Portugal independent again, but Beijing still under Ming rule.|Beijing is under Qing control, even if Southern Ming resistance remains.
+colonial|1644|Qing Beijing and Southern Ming resistance; before Westphalian recognition of Dutch and Swiss independence.|Dutch and Swiss independence is explicitly recognized, or the English Commonwealth is identified.
+colonial|1648|Independent Dutch and Swiss states; an English Commonwealth during part of the window; New Netherland still Dutch.|English New York replaces Dutch New Netherland; compare the next window’s 1664 cross-check.
+colonial|1660|New Netherland changes from Dutch to English during this window; Qing consolidates southern China.|French Louisiana is explicitly claimed, or the later Ottoman configuration before Vienna is shown.
+colonial|1667|Extensive Ottoman European holdings; French Louisiana may appear toward the end; check Taiwan as a second region.|Taiwan is under Qing control, or Holy League conquests reduce Ottoman Hungary.
+colonial|1683|Qing Taiwan and shrinking Ottoman Hungary during the Holy League wars.|The post-Karlowitz Ottoman frontier is explicitly shown, while England and Scotland remain separate kingdoms.
+colonial|1699|England and Scotland still separate kingdoms; post-Karlowitz Ottoman borders.|Great Britain is explicitly identified as a united kingdom, NOT just a geographic label for the island.
+colonial|1707|Great Britain; Spanish European and North American holdings change under Utrecht during this window.|The post-Utrecht settlement is shown; compare Sweden’s remaining Baltic territories next.
+colonial|1714|Post-Utrecht holdings, but Sweden still has Estonia and Livonia before the 1721 settlement.|Estonia and Livonia are Russian rather than Swedish, or Russia is explicitly styled an empire.
+colonial|1721|A Russian Empire; Safavid Persia breaks up during the window.|Persia is explicitly ruled by Nader Shah’s dynasty, rather than Safavid or intervening successor rule.
+colonial|1736|Nader Shah’s expanding Persia; Silesia changes hands during the 1740s.|Prussian Silesia alongside French Quebec and Louisiana suggests comparing the postwar window.
+colonial|1748|Quebec and Louisiana still French; British power in India concentrated around coastal settlements.|British wartime control appears in Quebec or Bengal. Distinguish occupation from treaty ownership.
+colonial|1756|Quebec and Bengal change control in the Seven Years’ War; the final Paris settlement is not yet in place.|Canada is explicitly British under the post-1763 settlement.
+colonial|1763|British Canada, but a still-unpartitioned Polish-Lithuanian Commonwealth.|Poland-Lithuania is reduced by its First Partition.
+colonial|1772|Poland-Lithuania reduced by the First Partition; the Thirteen Colonies remain British.|The United States is explicitly claiming independence or shown as a separate state.
+revolutions|1776|A United States claiming independence, with recognition or its western boundary still unsettled.|The recognized US boundary reaches the Mississippi under the 1783 settlement.
+revolutions|1783|A recognized United States reaching the Mississippi; royal France before the Revolution.|France is explicitly revolutionary, or Poland is reduced again in the later partitions.
+revolutions|1789|Revolutionary France; Poland-Lithuania shrinks again during the window.|Poland-Lithuania has disappeared and its former territory is divided among its neighbors.
+revolutions|1795|No Polish-Lithuanian state; French expansion in Belgium and the Rhineland; Louisiana not yet American before 1803.|Napoleon’s French Empire and American Louisiana appear, with the Holy Roman Empire still surviving briefly.
+revolutions|1804|Napoleon’s Empire alongside a still-existing Holy Roman Empire; Louisiana is American.|The Confederation of the Rhine replaces the Holy Roman Empire.
+revolutions|1806|Confederation of the Rhine and expanding Napoleonic control in Europe.|French imperial control is retreating, or the Vienna settlement is being drawn.
+revolutions|1812|Retreating French control and the transition to Vienna’s borders; Spanish American wars continue.|The settled German Confederation and united Kingdom of the Netherlands replace Napoleonic Europe.
+revolutions|1815|German Confederation and a united Netherlands; Mexico and Peru still under Spanish rule before 1821.|Independent Mexico or new South American states are explicitly shown.
+revolutions|1821|Independent Mexico and South American states; Gran Colombia still united; Belgium still part of the Netherlands.|Belgium is separate, or Gran Colombia is split into successor states.
+revolutions|1830|Belgium separate and Gran Colombia broken up, but Texas still Mexican.|Texas is an independent republic, NOT Mexican or a US state.
+revolutions|1836|An independent Republic of Texas; Hong Kong changes to British control within this window.|Texas is part of the United States, NOT a separate republic.
+revolutions|1845|Texas is American, but California and the Southwest are still Mexican before the cession.|California and the Southwest are US territory after the Mexican Cession.
+revolutions|1848|The US reaches the Pacific, but check the pre-Gadsden southern Arizona–New Mexico boundary.|The post-Gadsden US–Mexican frontier is shown; then compare Italy and Russian Manchuria.
+revolutions|1854|Post-Gadsden US frontier; Italy still divided; Russia gains Outer Manchuria during the window.|A Kingdom of Italy or separately shaded Confederate states appears.
+revolutions|1861|A new Kingdom of Italy without Venice and Rome; Confederate states may be shown separately.|The North German Confederation appears, or Italy includes Venice; check Rome separately.
+revolutions|1866|North German Confederation; Italy gains Venice and then Rome; Alsace-Lorraine still French before 1871.|A unified German Empire holds Alsace-Lorraine, NOT just a North German Confederation.
+revolutions|1871|German Empire with Alsace-Lorraine; the Balkans still precede the 1878 Berlin settlement.|Independent Romania, Serbia, and Montenegro or Austro-Hungarian administration of Bosnia is explicitly shown.
+revolutions|1878|Independent Balkan states and Austro-Hungarian-administered Bosnia; much of Africa not yet colonially partitioned.|European colonial territories spread across Africa in the Scramble for Africa.
+revolutions|1885|Expanding European colonies in Africa; Brazil changes from empire to republic within the window.|Republican Brazil is explicitly labeled; compare Qing Taiwan and Korea next. Brazil’s outline alone cannot tell you.
+revolutions|1890|Qing Taiwan; Korea still in its Qing tributary relationship before the war.|Taiwan is Japanese, NOT Qing. Check political status, not just proximity to Japan.
+revolutions|1895|Japanese Taiwan, but Cuba, Puerto Rico, and the Philippines still Spanish before the 1898 settlement.|Puerto Rico and the Philippines are US possessions, NOT Spanish.
+revolutions|1898|US Puerto Rico and Philippines; Boer republics remain or are being conquered during the South African War.|The Boer republics are absorbed into British territory; then check Panama and Norway.
+revolutions|1902|After the Boer republics; Panama separates during this window, while Norway remains in union with Sweden before 1905.|Norway is explicitly independent of Sweden, NOT simply labeled as a region.
+revolutions|1905|Independent Norway; Korea is a Japanese protectorate before annexation; check Bosnia’s status separately.|Korea is explicitly annexed by Japan, or a Union of South Africa appears.
+revolutions|1910|Union of South Africa; Qing still rules China before February 1912; Ottoman Libya changes hands.|China is explicitly a republic, NOT Qing.
+revolutions|1912|Republic of China and Ottoman losses in the Balkan Wars.|First World War front lines or occupations of German colonies are explicitly mapped.
+contemporary|1914|Russian Empire still present; wartime occupations of German colonies, rather than later mandate territories.|Russian imperial rule has collapsed, or the brief Brest-Litovsk configuration is shown.
+contemporary|1917|Revolutionary Russia and collapsing Habsburg or Ottoman control; frontiers may be wartime and temporary.|Postwar Poland and other successor states appear with Versailles borders, rather than wartime front lines.
+contemporary|1919|Versailles successor states; Soviet Russia before the USSR label; Ottoman sultanate survives until 1922.|Republican Turkey or the USSR is explicitly identified; check the dates within the transition.
+contemporary|1923|Republic of Turkey and Weimar Germany; China still divided among warlord territories.|Nationalist consolidation is explicitly shown, but Manchuria is not yet Manchukuo.
+contemporary|1929|A Nationalist government claiming a reunited China; Manchuria not yet labeled Manchukuo.|Manchukuo is explicitly shown in Manchuria, NOT just a Japanese sphere of influence.
+contemporary|1932|Manchukuo and an independent Ethiopia; the Saar remains separate until its return during this window.|Ethiopia is under Italian occupation, while Austria and Czechoslovakia remain independent before the next annexations.
+contemporary|1936|Italian-occupied Ethiopia, but Austria and Czechoslovakia still independent.|Austria is absorbed into Germany or the Sudetenland is annexed. Do not confuse influence with annexation.
+contemporary|1938|German Austria or Sudetenland; Poland remains independent before the September 1939 invasion.|German occupation reaches France, the Low Countries, or Norway.
+contemporary|1940|German-occupied France, Low Countries, or Norway; check the USSR and Pacific before their later invasions.|Germany occupies large parts of the USSR, or Japan holds the Philippines, Malaya, and Dutch East Indies.
+contemporary|1942|Axis occupation deep in the USSR and across Southeast Asia, with changing front lines.|Germany and Korea are shown as postwar occupation zones, NOT Axis conquests.
+contemporary|1945|Germany divided into occupation ZONES, not yet two German states; British India still undivided.|India and Pakistan are separate, or Israel replaces the British Mandate configuration.
+contemporary|1947|Separate India and Pakistan; Israel may appear; the Republic of China still holds much of mainland China.|The PRC controls mainland China, or East and West Germany are shown as separate STATES.
+contemporary|1949|Germany divided into East and West states, but Vietnam NOT yet divided at the 17th parallel; French Indochina remains a clue.|North and South Vietnam are separated near the 17th parallel. Germany remains divided, so Germany alone cannot choose the window.
+contemporary|1954|North and South Vietnam separated near the 17th parallel; Germany still divided; Egypt and Syria still separate.|Egypt and Syria form a single United Arab Republic, NOT simply an alliance.
+contemporary|1958|Egypt and Syria joined in the United Arab Republic; independent African states multiply in 1960.|Syria is separate from Egypt again, Algeria is independent, or Tanzania replaces separate Tanganyika and Zanzibar.
+contemporary|1961|Egypt and Syria separate again during this block; Algeria gains independence; Tanganyika and Zanzibar become Tanzania.|Singapore is independent of Malaysia, NOT merely a city or a state within the federation.
+contemporary|1965|Independent Singapore; post-1967 Israeli control may be shown; Bangladesh is still East Pakistan.|Bangladesh is a separate state, NOT East Pakistan.
+contemporary|1971|Bangladesh separate from Pakistan; North and South Vietnam still distinct; Angola and Mozambique still Portuguese.|Angola or Mozambique is independent, or South Vietnam has fallen.
+contemporary|1975|Independent Angola and Mozambique; South Vietnam disappears during this block; Zimbabwe not yet independent.|Independent Zimbabwe replaces Rhodesia. A divided Germany still fits this later period.
+contemporary|1980|Independent Zimbabwe, a still-divided Germany, and the USSR; Namibia not yet independent.|Namibia is independent, Germany is reunited, or North and South Yemen are united.
+contemporary|1990|Independent Namibia and German or Yemeni unification; the USSR still survives before December 1991.|The former Soviet republics are separate independent states, NOT republics within the USSR.
+contemporary|1992|Independent former Soviet republics; Czechoslovakia splits and Eritrea becomes independent during this block.|Separate Czech Republic, Slovakia, and Eritrea are established; compare Hong Kong, Macau, and Zaire / DR Congo in the next block.
+contemporary|1994|Post-Soviet borders and separate Czech / Slovak states; check British / Chinese Hong Kong, Portuguese / Chinese Macau, and Zaire / DR Congo.|East Timor is independent, or FR Yugoslavia is explicitly renamed Serbia and Montenegro. These transitions occur within the next block.
+contemporary|2000|Serbia and Montenegro still one federation, whether labeled FR Yugoslavia or Serbia and Montenegro; East Timor becomes independent.|Montenegro is a separate country from Serbia, NOT part of their federation.
+contemporary|2006|Separate Serbia and Montenegro; Kosovo may be marked independent, but Sudan remains one state.|South Sudan is a separate independent country, NOT just a region within Sudan.
+contemporary|2011|Independent South Sudan; Crimea still under Ukrainian control on a control map.|Russia controls Crimea. A sovereignty-only map may keep showing Ukrainian borders, so do not force a date from that alone.
+contemporary|2014|Russian control of Crimea on a control map; check the Afghan republic / Taliban transition within the window.|Front lines from Russia’s full-scale 2022 invasion are shown, or Syria’s government is explicitly identified as post-Assad.
+contemporary|2022|Front lines from the full-scale invasion of Ukraine; post-Assad rule in Syria is a later marker within this block, NOT a feature of all years.|`;
+
+  tellRows.split('\n').forEach(function (line) {
+    var p = line.split('|');
+    var w = windows.find(function (item) { return item.chapter === p[0] && item.start === Number(p[1]); });
+    w.tells = { lookFor: p[2], laterIf: p[3] };
   });
 
   // Each refinement is restricted to a candidate window where the before/after
@@ -287,9 +418,9 @@ contemporary|2022|2026|The war in Ukraine; Syria’s transition|Europe,Near East
     ['contemporary', 2008, 'Europe', 'Is Kosovo shown as having declared independence?', 'Kosovo is explicitly shown in its preceding status.', 'Kosovo is explicitly identified as independent; recognition varies.'],
     ['contemporary', 2021, 'Asia', 'Has Taliban rule replaced the Afghan republic?', 'The Afghan republic is explicitly shown as the government in control.', 'The restored Taliban government is explicitly shown in control.'],
     ['contemporary', 2024, 'Near East', 'Has the Assad government in Syria fallen?', 'The Assad government is explicitly identified as still in power.', 'The post-Assad government is explicitly identified.']
-  ].map(function (m, index) {
-    return { id: 'm' + (index + 1), chapter: m[0], year: m[1], region: m[2], question: m[3], before: m[4], after: m[5] };
+  ].map(function (m) {
+    return { id: 'm-' + m[0] + '-' + (m[1] < 0 ? 'bce' : 'ce') + Math.abs(m[1]), chapter: m[0], year: m[1], region: m[2], question: m[3], before: m[4], after: m[5] };
   });
 
-  root.ChronoData = { eras: eras, chapters: chapters, windows: windows, milestones: milestones, coverageEnd: 2026, version: 1 };
+  root.ChronoData = { eras: eras, chapters: chapters, windows: windows, groupTells: groupTells, milestones: milestones, coverageEnd: 2026, version: 1 };
 })(typeof window !== 'undefined' ? window : global);
