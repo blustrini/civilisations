@@ -145,6 +145,12 @@
       if (el.getBoundingClientRect().top < 40) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     }
   }
+  function restartGuide() {
+    state = C.initial(); history = []; window.history.replaceState(null, '', '#guide'); save(); render(true); announce('A fresh map dating guide is ready.');
+  }
+  document.querySelectorAll('.brand, [data-view="guide"]').forEach(function (link) {
+    link.addEventListener('click', function (event) { event.preventDefault(); restartGuide(); });
+  });
   function go(next) {
     history.push(clone(state)); state = next;
     if (state.stage === 'refine' && !C.nextMilestone(state.windowId, state.answers)) state.stage = 'result';
@@ -221,7 +227,7 @@
     } else if (el.dataset.action === 'back') {
       if (history.length) { state = history.pop(); window.history.replaceState(null, '', '#guide'); save(); render(true); }
     } else if (el.dataset.action === 'restart') {
-      state = C.initial(); history = []; window.history.replaceState(null, '', '#guide'); save(); render(true); announce('A fresh map dating guide is ready.');
+      restartGuide();
     } else if (el.dataset.action === 'finish') { next.stage = 'result'; go(next);
     } else if (el.dataset.action === 'continue') { next.stage = 'refine'; go(next);
     } else if (el.dataset.action === 'copy') { copyResult(el);

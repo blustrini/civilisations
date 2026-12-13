@@ -73,6 +73,14 @@ def main():
         page.click('[data-action="restart"]')
         expect(page.locator("[data-era]").count() == 5, "start over resets the trail")
 
+        page.click('[data-era="first"]')
+        page.click('[data-view="atlas"]')
+        page.click('.brand')
+        expect(page.locator('[data-era]').count() == 5, "logo returns from the atlas to a fresh guide")
+        page.click('[data-era="first"]')
+        page.click('[data-view="guide"]')
+        expect(page.locator('[data-era]').count() == 5, "Date a map navigation restarts the guide")
+
         # Full multi-tier path with independent cross-checks.
         page.click('[data-era="modern"]')
         page.click('[data-chapter="contemporary"]')
