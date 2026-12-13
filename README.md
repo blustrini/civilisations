@@ -1,0 +1,80 @@
+# Chronoatlas
+
+A static, interactive historical map-dating guide. Choose an era, recognize a political configuration, and refine its date range with independent map clues.
+
+## Run it
+
+Open `index.html` in a browser. There are no dependencies, external fonts, API keys, or build steps.
+
+For a local HTTP preview, using `uv` to manage Python:
+
+```sh
+uv run python -m http.server 8000 --bind 127.0.0.1
+```
+
+Open `http://127.0.0.1:8000`.
+
+## Publish on GitHub Pages
+
+1. Push these files to your GitHub repository.
+2. In the repository’s **Settings → Pages**, choose **Deploy from a branch**.
+3. Choose your branch (normally `main`), select **/ (root)**, and save.
+
+All assets use relative paths, so both project pages (`username.github.io/repository/`) and custom domains work. `.nojekyll` tells Pages to serve the static files directly. No workflow or package installation is required.
+
+## Features
+
+- Five-era router, chapter subtrees, and political-configuration choices.
+- Independent before / after / unclear cross-checks.
+- Honest inclusive date ranges, actual possible-year counts, and precision-target status.
+- Searchable reference atlas with era, region, and precision filters.
+- Backtracking, restart, locally saved progress, and shareable result fragments.
+- Keyboard navigation, explicit form labels, focus management, reduced-motion support, print styles, and mobile layouts.
+- No map upload, account, analytics, or third-party requests.
+
+## Dataset and limitations
+
+`data.js` adapts the historical outline supplied for this project. It is an editorial starting point, **not an independently fact-checked chronology**. Some wording is qualified to avoid treating claims as control, or changes within a window as true for its entire duration. A labeled **26–1 BCE** bridge covers the gap between the outline’s late-Republic and CE sections.
+
+The coverage endpoint is fixed at **2026**, not automatically updated. The site should not claim to have current border data after that endpoint.
+
+The source outline cannot guarantee an exact year or every requested resolution. The app reports this rather than subdividing windows without evidence:
+
+- Before 1000 BCE: approximately 250 years (up to 251 inclusive calendar years).
+- 1000 BCE through 1 BCE: fewer than 100 possible years.
+- CE: fewer than 10 possible years.
+
+There is no year zero. Both sides of a dated transition retain its year, since a pre-change and post-change map can both be drawn in that calendar year. Unknown answers do not remove possible dates. If no suitable further marker exists, the app leaves the wider interval intact.
+
+Political maps vary: de facto control, recognized sovereignty, claims, administrative divisions, and influence are not interchangeable. A missing label on a small-scale map is not evidence of absence.
+
+## Files
+
+| File | Purpose |
+| --- | --- |
+| `index.html` | Static page shell |
+| `styles.css` | Responsive visual design and print styles |
+| `data.js` | Eras, chapters, candidate windows, and cross-check markers |
+| `core.js` | Pure filtering, validation, range, and refinement logic |
+| `app.js` | Interface, routing, local persistence, sharing, accessibility |
+| `tests/` | Dependency-free Node checks and optional real-browser checks |
+
+To add a candidate window, edit the pipe-delimited block in `data.js`. Its columns are `chapter|start|end|title|comma-separated regions|tilde-separated clues`. Negative years mean BCE. Window IDs are generated in chronological order; once sharing is in use, append new records rather than inserting or reordering existing ones, or migrate to explicit stable IDs first. Existing share links rely on these IDs.
+
+To add a cross-check, add a milestone with its chapter, transition year, region, question, and explicit before/after observations. It will appear only inside applicable candidate ranges. Test both sides and the unknown path.
+
+## Test
+
+Core and static checks require Node.js 12 or later, with no install step:
+
+```sh
+npm test
+```
+
+Optional real-browser smoke and responsive checks, using an installed Google Chrome:
+
+```sh
+uv run --with playwright python tests/browser_test.py
+```
+
+This installs the test dependency into a `uv`-managed environment, not the project. The test starts a temporary loopback HTTP server, exercises the guide and atlas, and writes screenshots under `/tmp/opencode/`. The site itself does not need Python, Node.js, or Playwright to run.

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#183c37">
+    <meta name="description" content="Date a historical world map, one border at a time. An interactive guide from the first civilizations to the modern world.">
+    <title>Chronoatlas — What year is your world?</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./styles.css">
+    <script src="./data.js" defer></script>
+    <script src="./core.js" defer></script>
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <a class="brand" href="#guide" aria-label="Chronoatlas home"><span class="brand-mark" aria-hidden="true">✳</span> chrono<span>atlas</span><span class="brand-dot">.</span></a>
+      <nav aria-label="Main navigation">
+        <a href="#guide" data-view="guide">Date a map</a>
+        <a href="#atlas" data-view="atlas">Reference atlas <span class="nav-arrow" aria-hidden="true">↗</span></a>
+        <a href="#about" data-view="about">Field notes</a>
+      </nav>
+      <span class="header-note"><span class="status-dot"></span> 5,000 years. One map.</span>
+    </header>
+    <main id="main" tabindex="-1"></main>
+    <footer class="site-footer"><span>Made for the historically curious.</span><span>Read the borders, not just the labels. <span aria-hidden="true">↗</span></span></footer>
+    <div id="announcement" class="sr-only" role="status" aria-live="polite"></div>
+    <noscript><div class="noscript">This interactive guide needs JavaScript. Enable it to explore the decision tree. All scripts are local; no account or network connection is required after loading.</div></noscript>
+  </body>
+</html>
